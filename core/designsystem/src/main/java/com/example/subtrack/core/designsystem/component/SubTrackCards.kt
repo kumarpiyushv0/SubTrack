@@ -154,10 +154,15 @@ fun SubTrackProgressBar(
                         .background(colors.progressIndicator),
                 )
             }
+            val captionColor = if (animatedProgress > 0.78f) {
+                if (colors.isDark) colors.onPrimary else colors.sheetSurface
+            } else {
+                colors.textPrimary
+            }
             Text(
                 text = caption,
                 style = SubTrackTheme.typography.caption,
-                color = if (animatedProgress > 0.55f) colors.onPrimary else colors.textPrimary,
+                color = captionColor,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(horizontal = 12.dp),

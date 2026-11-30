@@ -83,6 +83,7 @@ fun DashboardScreen(
         0f
     }
 
+    val trialLabel = if (trialTotal == 1) "1 trial" else "$trialTotal trials"
     SubTrackCurvedScaffold(
         topBar = {
             SubTrackTopBar(
@@ -106,7 +107,7 @@ fun DashboardScreen(
                 secondaryLabel = "Annual Estimate",
                 secondaryValue = annualFormatted,
                 progressFraction = upcomingFraction,
-                progressCaption = "$activeTotal active • $trialTotal trials",
+                progressCaption = "$activeTotal active • $trialLabel",
             )
         },
         floatingActionButton = {
