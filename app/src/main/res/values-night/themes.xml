@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.SubTrack" parent="android:Theme.Material.NoActionBar" />
+
+    <style name="Theme.SubTrack.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#052224</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.SubTrack</item>
+    </style>
+</resources>
