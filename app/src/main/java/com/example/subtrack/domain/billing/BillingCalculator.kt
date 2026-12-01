@@ -139,7 +139,7 @@ object CurrencyFormatter {
         val digits = fractionDigits(currencyCode)
         val major = BigDecimal.valueOf(amountMinor).movePointLeft(digits)
         val locale = when (currencyCode.uppercase(Locale.US)) {
-            "INR" -> Locale("en", "IN")
+            "INR" -> Locale.Builder().setLanguage("en").setRegion("IN").build()
             "USD" -> Locale.US
             "GBP" -> Locale.UK
             "EUR" -> Locale.GERMANY

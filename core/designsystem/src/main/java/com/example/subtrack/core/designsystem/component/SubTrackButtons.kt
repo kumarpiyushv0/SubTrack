@@ -92,6 +92,7 @@ fun SubTrackSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    containerColor: Color = SubTrackTheme.colors.cardSurface,
 ) {
     val colors = SubTrackTheme.colors
     Button(
@@ -99,9 +100,9 @@ fun SubTrackSecondaryButton(
         enabled = enabled,
         shape = SubTrackTheme.shapes.buttonPill,
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.cardSurface,
+            containerColor = containerColor,
             contentColor = colors.textPrimary,
-            disabledContainerColor = colors.cardSurface.copy(alpha = 0.45f),
+            disabledContainerColor = containerColor.copy(alpha = 0.45f),
             disabledContentColor = colors.textPrimary.copy(alpha = 0.5f),
         ),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),

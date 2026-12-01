@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -83,11 +84,15 @@ fun SubTrackCurvedScaffold(
                 .background(colors.headerBackground)
                 .statusBarsPadding()
                 .padding(bottom = innerPadding.calculateBottomPadding()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            topBar()
+            Box(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+                topBar()
+            }
             if (headerContent != null) {
                 Column(
                     modifier = Modifier
+                        .widthIn(max = 640.dp)
                         .fillMaxWidth()
                         .padding(
                             horizontal = SubTrackTheme.spacing.screenHorizontal,
@@ -104,8 +109,13 @@ fun SubTrackCurvedScaffold(
                 shape = SubTrackTheme.shapes.sheetTop,
                 color = colors.sheetSurface,
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    BoxScopeWrapper(this).content()
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Box(modifier = Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+                        BoxScopeWrapper(this).content()
+                    }
                 }
             }
         }
@@ -198,14 +208,19 @@ fun SubTrackBottomNavBar(
         tonalElevation = 0.dp,
         shadowElevation = 8.dp,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
             items.forEach { item ->
                 val selected = item.id == selectedId
                 val pillColor by animateColorAsState(
@@ -245,6 +260,7 @@ fun SubTrackBottomNavBar(
                     )
                 }
             }
+        }
         }
     }
 }

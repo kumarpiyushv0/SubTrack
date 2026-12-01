@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,7 +78,13 @@ fun SubTrackMetricHeaderCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = SubTrackTheme.colors
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = "$primaryLabel $primaryValue, $secondaryLabel $secondaryValue, $progressCaption"
+            },
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -137,7 +145,11 @@ fun SubTrackProgressBar(
         animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
         label = "ProgressBarFill",
     )
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = caption },
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -307,6 +319,7 @@ fun SubTrackStatusBadge(
         modifier = modifier
             .clip(SubTrackTheme.shapes.chip)
             .background(color.copy(alpha = 0.16f))
+            .semantics { contentDescription = "Status: $label" }
             .padding(horizontal = 8.dp, vertical = 2.dp),
     ) {
         Text(
@@ -334,7 +347,13 @@ fun SubTrackCategoryBarChart(
                 animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
                 label = "CategoryBarFill",
             )
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "${entry.label}: ${entry.amountLabel}, ${(entry.fraction * 100).toInt()} percent"
+                    },
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -119,7 +119,7 @@ fun DashboardScreen(
     ) {
         if (uiState.subscriptions.isEmpty()) {
             SubTrackEmptyState(
-                icon = Icons.Rounded.ReceiptLong,
+                icon = Icons.AutoMirrored.Rounded.ReceiptLong,
                 title = "No subscriptions yet",
                 subtitle = "Add your recurring services to see monthly totals, upcoming renewals, and trial reminders.",
                 primaryActionLabel = "Add subscription",

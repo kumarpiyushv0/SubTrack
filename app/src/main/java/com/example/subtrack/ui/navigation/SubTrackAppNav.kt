@@ -17,16 +17,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.InsertChartOutlined
 import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.InsertChart
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -100,7 +101,8 @@ private enum class BottomTabId(val id: String) {
 
 @Composable
 fun SubTrackApp(
-    initialSubscriptionId: String? = null,
+    deepLinkSubscriptionId: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
     mainViewModel: MainViewModel = koinViewModel(),
     formViewModel: SubscriptionFormViewModel = koinViewModel(),
 ) {
@@ -169,7 +171,7 @@ fun SubTrackApp(
         val settingsBackStack = rememberNavBackStack(SubTrackNavKey.Settings)
 
         var selectedTabId by rememberSaveable { mutableStateOf(BottomTabId.HOME.id) }
-        var previousTabIndex by remember { mutableStateOf(0) }
+        var previousTabIndex by remember { mutableIntStateOf(0) }
 
         fun tabIndex(id: String): Int = when (id) {
             BottomTabId.HOME.id -> 0
@@ -180,10 +182,15 @@ fun SubTrackApp(
             else -> 0
         }
 
-        LaunchedEffect(initialSubscriptionId) {
-            if (!initialSubscriptionId.isNullOrBlank()) {
+        LaunchedEffect(deepLinkSubscriptionId) {
+            val targetId = deepLinkSubscriptionId
+            if (!targetId.isNullOrBlank()) {
+                previousTabIndex = tabIndex(selectedTabId)
                 selectedTabId = BottomTabId.HOME.id
-                homeBackStack.add(SubTrackNavKey.SubscriptionDetail(initialSubscriptionId))
+                if (homeBackStack.lastOrNull() != SubTrackNavKey.SubscriptionDetail(targetId)) {
+                    homeBackStack.add(SubTrackNavKey.SubscriptionDetail(targetId))
+                }
+                onDeepLinkConsumed()
             }
         }
 
@@ -224,8 +231,8 @@ fun SubTrackApp(
                 SubTrackBottomNavItem(
                     id = BottomTabId.SUBSCRIPTIONS.id,
                     label = "Subscriptions",
-                    icon = Icons.Outlined.ReceiptLong,
-                    selectedIcon = Icons.Rounded.ReceiptLong,
+                    icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                    selectedIcon = Icons.AutoMirrored.Rounded.ReceiptLong,
                 ),
                 SubTrackBottomNavItem(
                     id = BottomTabId.CATEGORIES.id,

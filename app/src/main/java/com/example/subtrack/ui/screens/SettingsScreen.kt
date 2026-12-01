@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +67,14 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showDeleteAllDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
     var hasPermission by remember { mutableStateOf(NotificationHelper.hasNotificationPermission(context)) }
+    val appVersion = remember(context) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
+        }.getOrDefault("1.0.0")
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -223,6 +233,7 @@ fun SettingsScreen(
                     SubTrackSecondaryButton(
                         text = "Import / Restore Backup",
                         onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
+                        containerColor = colors.sheetSurface,
                     )
                 }
             }
@@ -232,10 +243,29 @@ fun SettingsScreen(
                     SubTrackTitleText(text = "Privacy & About")
                     Spacer(modifier = Modifier.height(6.dp))
                     SubTrackParagraphText(
-                        text = "SubTrack stores all data locally on your device. Reminders are best-effort and do not guarantee merchant billing dates or automatic cancellation.",
+                        text = "SubTrack stores all data locally on your device with zero network permissions. Reminders are best-effort and do not guarantee merchant billing dates or automatic cancellation.",
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    SubTrackCaptionText(text = "SubTrack v1.0 • Offline-First MVP")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    SubTrackSecondaryButton(
+                        text = "Read Privacy Policy",
+                        onClick = { showPrivacyDialog = true },
+                        containerColor = colors.sheetSurface,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    SubTrackTextButton(
+                        text = "View Privacy Policy Online",
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://github.com/kumarpiyushv0/SubTrack/blob/main/PRIVACY_POLICY.md"),
+                            )
+                            runCatching { context.startActivity(intent) }
+                        },
+                        color = colors.primary,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    SubTrackCaptionText(text = "SubTrack v$appVersion • Offline-First")
                 }
             }
 
@@ -271,6 +301,40 @@ fun SettingsScreen(
                 viewModel.deleteAllLocalData()
             },
             onDismiss = { showDeleteAllDialog = false },
+        )
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            shape = SubTrackTheme.shapes.dialog,
+            containerColor = colors.sheetSurface,
+            title = { SubTrackTitleText(text = "Privacy Policy") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    SubTrackBodyText(text = "100% Local & Offline-First")
+                    SubTrackParagraphText(
+                        text = "All subscriptions, categories, and settings stay strictly on your device. SubTrack requests no internet permission, requires no account, and contains no ads or analytics trackers.",
+                    )
+                    SubTrackBodyText(text = "No Sensitive Credentials")
+                    SubTrackParagraphText(
+                        text = "SubTrack never accesses SMS, email, banks, or card credentials. Payment labels are optional plain-text tags.",
+                    )
+                    SubTrackBodyText(text = "User-Controlled Backups & Reminders")
+                    SubTrackParagraphText(
+                        text = "JSON backups are exported only when you initiate them via Android's document picker. Cloud Auto Backup is disabled. Local reminders are best-effort and do not cancel subscriptions automatically.",
+                    )
+                }
+            },
+            confirmButton = {
+                SubTrackPrimaryButton(
+                    text = "Close",
+                    onClick = { showPrivacyDialog = false },
+                )
+            },
         )
     }
 }
